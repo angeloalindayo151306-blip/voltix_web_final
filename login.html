@@ -1,12 +1,61 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voltix - Login</title><link rel="stylesheet" href="css/style.css"></head><body>
-<main class="container" style="max-width:680px;margin-top:36px">
-  <div style="background:var(--card);padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(11,18,32,0.04)">
-    <h2>Sign In</h2>
-    <label class="small">Email</label><input id="l_email" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #e6e9f2">
-    <label class="small">Password</label><input id="l_pass" type="password" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #e6e9f2">
-    <div style="margin-top:12px"><button id="btn_login" class="btn-primary">Sign In</button> <a href="register.html" style="margin-left:12px" class="small">Create account</a></div>
-  </div>
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Voltix - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<main class="container" style="max-width:680px; margin-top:36px">
+
+    <div style="background:var(--card); padding:18px; border-radius:10px; box-shadow:0 8px 30px rgba(11,18,32,0.04)">
+        
+        <h2>Sign In</h2>
+
+        <!-- Email -->
+        <label class="small">Email</label>
+        <input
+            id="l_email"
+            style="width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #e6e9f2"
+        >
+
+        <!-- Password -->
+        <label class="small">Password</label>
+        <input
+            id="l_pass"
+            type="password"
+            style="width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #e6e9f2"
+        >
+
+        <!-- Buttons -->
+        <div style="margin-top:12px">
+            <button id="btn_login" class="btn-primary">Sign In</button>
+            <a href="register.html" class="small" style="margin-left:12px">Create account</a>
+        </div>
+
+    </div>
+
 </main>
-<script src="js/app.js"></script><script src="js/auth.js"></script>
-<script>document.getElementById('btn_login').addEventListener('click', ()=>{ try{ const email=document.getElementById('l_email').value.trim(); const pass=document.getElementById('l_pass').value; loginUser(email,pass); window.location.href='dashboard.html'; }catch(e){ alert(e.message); }});</script>
-</body></html>
+
+<!-- Scripts -->
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+document.getElementById('btn_login').addEventListener('click', () => {
+    try {
+        const email = document.getElementById('l_email').value.trim();
+        const pass  = document.getElementById('l_pass').value;
+        loginUser(email, pass);
+        window.location.href = 'dashboard.html';
+    } catch (e) {
+        alert(e.message);
+    }
+});
+</script>
+
+</body>
+</html>

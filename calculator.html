@@ -1,28 +1,137 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voltix - Calculator</title><link rel="stylesheet" href="css/style.css"></head><body>
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Voltix - Calculator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
 <div class="container app">
-  <aside class="sidebar">
-    <div class="profile"><div class="avatar" id="sidebar_avatar">V</div><div><div id="sidebar_name" style="font-weight:800">Guest</div><div class="small">Active</div></div></div>
-    <nav class="nav"><a href="dashboard.html">Dashboard</a><a href="calculator.html">Calculator</a><a href="settings.html">Settings</a><a href="#" onclick="signOut()">Sign Out</a></nav>
-  </aside>
-  <main class="main">
-    <div class="page-title">Electricity Bill Calculator</div>
-    <div class="panels">
-      <div class="panel calc-card">
-        <label>Month</label><select id="month_select"></select>
-        <label>Device power (W)</label><input id="inp_w" type="number" placeholder="Watts">
-        <label>Daily hours</label><input id="inp_h" type="number" placeholder="Hours">
-        <label>Price (₱ per kWh)</label><input id="inp_price" type="number" value="1" step="0.01">
-        <div style="margin-top:8px"><button id="btn_calc" class="btn-primary">Calculate & Save</button> <button id="btn_preview" class="btn-primary" style="background:#fff;color:var(--accent1);border:1px solid #ddd">Preview</button></div>
-        <div id="preview" style="margin-top:8px"></div>
-      </div>
-      <div class="panel">
-        <h3>Saved Results</h3>
-        <table class="table"><thead><tr><th>Month</th><th>kWh</th><th>Rate</th><th>Total</th><th>Date</th><th>Action</th></tr></thead><tbody id="resultsBody"></tbody></table>
-      </div>
-    </div>
-    <div style="margin-top:12px"><div class="small">Totals</div><div id="total_calculated">₱0.00</div><div id="total_records">0</div></div>
-  </main>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="profile">
+            <div class="avatar" id="sidebar_avatar">V</div>
+            <div>
+                <div id="sidebar_name" style="font-weight:800">Guest</div>
+                <div class="small">Active</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="calculator.html">Calculator</a>
+            <a href="settings.html">Settings</a>
+            <a href="#" onclick="signOut()">Sign Out</a>
+        </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+        <div class="page-title">Electricity Bill Calculator</div>
+
+        <div class="panels">
+
+            <!-- Calculator panel -->
+            <div class="panel calc-card">
+
+                <label>Month</label>
+                <select id="month_select"></select>
+
+                <label>Device power (W)</label>
+                <input id="inp_w" type="number" placeholder="Watts">
+
+                <label>Daily hours</label>
+                <input id="inp_h" type="number" placeholder="Hours">
+
+                <label>Price (₱ per kWh)</label>
+                <input id="inp_price" type="number" value="1" step="0.01">
+
+                <div style="margin-top:8px">
+                    <button id="btn_calc" class="btn-primary">Calculate & Save</button>
+                    <button id="btn_preview" class="btn-primary"
+                            style="background:#fff;color:var(--accent1);border:1px solid #ddd">
+                        Preview
+                    </button>
+                </div>
+
+                <div id="preview" style="margin-top:8px"></div>
+            </div>
+
+            <!-- Saved Results -->
+            <div class="panel">
+                <h3>Saved Results</h3>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>kWh</th>
+                            <th>Rate</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Totals -->
+        <div style="margin-top:12px">
+            <div class="small">Totals</div>
+            <div id="total_calculated">₱0.00</div>
+            <div id="total_records">0</div>
+        </div>
+
+    </main>
 </div>
-<script src="js/app.js"></script><script src="js/dashboard.js"></script><script src="js/calculator.js"></script>
-<script>try{ const cur = getCurrent(); if(!cur) window.location.href='login.html'; document.getElementById('sidebar_avatar').textContent = cur.firstName?cur.firstName.charAt(0):'V'; document.getElementById('sidebar_name').textContent = (cur.firstName||'')+' '+(cur.lastName||''); initCalculator(); function refreshTotals(){ const months=getMonths(); const all=[]; Object.keys(months).forEach(m=> months[m].forEach(e=> all.push(e))); const total = all.reduce((s,x)=>s+(x.cost||0),0); document.getElementById('total_calculated').textContent = '₱'+total.toFixed(2); document.getElementById('total_records').textContent = all.length; } setInterval(()=>{ renderResults(); refreshTotals(); updateDashboard(); },800); }catch(e){ console.error(e); }</script>
-</body></html>
+
+<!-- Scripts -->
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/calculator.js"></script>
+
+<script>
+try {
+    const cur = getCurrent();
+    if (!cur) window.location.href = 'login.html';
+
+    document.getElementById('sidebar_avatar').textContent =
+        cur.firstName ? cur.firstName.charAt(0) : 'V';
+
+    document.getElementById('sidebar_name').textContent =
+        (cur.firstName || '') + ' ' + (cur.lastName || '');
+
+    initCalculator();
+
+    function refreshTotals() {
+        const months = getMonths();
+        const all = [];
+
+        Object.keys(months).forEach(m => {
+            months[m].forEach(e => all.push(e));
+        });
+
+        const total = all.reduce((s, x) => s + (x.cost || 0), 0);
+
+        document.getElementById('total_calculated').textContent = '₱' + total.toFixed(2);
+        document.getElementById('total_records').textContent = all.length;
+    }
+
+    setInterval(() => {
+        renderResults();
+        refreshTotals();
+        updateDashboard();
+    }, 800);
+
+} catch (e) {
+    console.error(e);
+}
+</script>
+
+</body>
+</html>

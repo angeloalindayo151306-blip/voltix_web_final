@@ -1,0 +1,155 @@
+/* LANDING PAGE ONLY */
+body {
+    margin: 0;
+    background: #f5f5f5;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+/* HEADER */
+.landing-header {
+    width: 100%;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.small-sub {
+    font-size: 11px;
+    font-weight: 400;
+    color: #666;
+    margin-top: -4px;
+}
+
+.btn-signin {
+    padding: 8px 18px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    color: #333;
+}
+
+/* HERO SECTION */
+.hero {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.hero-icon {
+    width: 100px;
+    height: 100px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    color: #4a6cff;
+}
+
+.tagline {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6c6cff;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    max-width: 550px;
+    margin: auto;
+    color: #444;
+    font-size: 14px;
+}
+
+.btn-primary {
+    background: #4A6CFF;
+    color: #fff !important;
+    padding: 10px 26px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+/* FEATURES */
+.section-title {
+    text-align: center;
+    margin-top: 50px;
+    color: #666;
+    font-weight: 500;
+}
+
+.features {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 50px 20px;
+}
+
+.feature-card {
+    background: #ffffff;
+    width: 260px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    text-align: left;
+}
+
+.feature-icon {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.feature-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.feature-desc {
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
+}
+
+/* CTA SECTION */
+.cta-section {
+    background: #3545d6;
+    color: white;
+    padding: 40px 20px;
+    margin: 50px auto;
+    border-radius: 10px;
+    max-width: 900px;
+    text-align: center;
+}
+
+.cta-btn {
+    background: white !important;
+    color: #3545d6 !important;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #777;
+    margin-top: 30px;
+}
