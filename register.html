@@ -1,70 +1,107 @@
 <!doctype html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Voltix - Register</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voltix - Create Account</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="auth-body">
+<div class="auth-shell">
+  <div class="auth-card">
 
-<main class="container" style="max-width:760px; margin-top:36px;">
-    <div style="
-        background: var(--card);
-        padding: 18px;
-        border-radius: 10px;
-        box-shadow: 0 8px 30px rgba(11, 18, 32, 0.04);
-    ">
-        <h2>Create Account</h2>
-
-        <div style="display:flex; gap:8px;">
-            <div style="flex:1">
-                <label class="small">First Name</label>
-                <input id="r_first" style="width:100%; padding:8px;">
-            </div>
-
-            <div style="flex:1">
-                <label class="small">Last Name</label>
-                <input id="r_last" style="width:100%; padding:8px;">
-            </div>
-        </div>
-
-        <label class="small">Email</label>
-        <input id="r_email" style="width:100%; padding:8px; margin-top:6px;">
-
-        <label class="small">Password</label>
-        <input id="r_pass" type="password" style="width:100%; padding:8px; margin-top:6px;">
-
-        <div style="margin-top:12px;">
-            <button id="btn_register" class="btn-primary">Create Account</button>
-        </div>
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      <div class="auth-logo-text">
+        <div class="auth-brand">Voltix</div>
+        <div class="auth-sub small">Smart energy tracking for everyone</div>
+      </div>
     </div>
-</main>
 
-<script src="js/app.js"></script>
+    <h1 class="auth-title">Create your Voltix account</h1>
+    <p class="auth-subtitle small">
+      Set up your profile and start monitoring your electricity usage in minutes.
+    </p>
+
+    <form id="registerForm" class="auth-form">
+      <div class="auth-row">
+        <label>
+          First name
+          <input type="text" id="reg_firstName" required>
+        </label>
+        <label>
+          Last name
+          <input type="text" id="reg_lastName" required>
+        </label>
+      </div>
+
+      <label>
+        Email
+        <input type="email" id="reg_email" required placeholder="you@example.com">
+      </label>
+
+      <label>
+        Password
+        <input type="password" id="reg_password" required minlength="6"
+               placeholder="At least 6 characters">
+      </label>
+
+      <label>
+        Confirm password
+        <input type="password" id="reg_confirm" required minlength="6">
+      </label>
+
+      <button type="submit" class="btn-primary auth-btn">Create Account</button>
+
+      <div id="register_error" class="auth-error" style="display:none"></div>
+    </form>
+
+    <div class="auth-footer small">
+      Already have an account?
+      <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
 <script src="js/auth.js"></script>
-
 <script>
-document.getElementById('btn_register').addEventListener('click', () => {
-    const first = document.getElementById('r_first').value.trim();
-    const last  = document.getElementById('r_last').value.trim();
-    const email = document.getElementById('r_email').value.trim();
-    const pass  = document.getElementById('r_pass').value;
+  const loggedIn = getCurrent && getCurrent();
+  if (loggedIn) window.location.href = 'dashboard.html';
 
-    if (!first || !last || !email || !pass) {
-        alert('Fill all fields');
-        return;
+  const regForm = document.getElementById('registerForm');
+  const regErr = document.getElementById('register_error');
+
+  regForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    regErr.style.display = 'none';
+
+    const firstName = document.getElementById('reg_firstName').value.trim();
+    const lastName = document.getElementById('reg_lastName').value.trim();
+    const email = document.getElementById('reg_email').value.trim();
+    const password = document.getElementById('reg_password').value;
+    const confirm = document.getElementById('reg_confirm').value;
+
+    if (password !== confirm) {
+      regErr.textContent = 'Passwords do not match.';
+      regErr.style.display = 'block';
+      return;
     }
 
     try {
-        registerUser(first, last, email, pass);
+      const ok = await signUp({ firstName, lastName, email, password });
+      if (ok) {
         window.location.href = 'dashboard.html';
-    } catch (e) {
-        alert(e.message);
+      } else {
+        regErr.textContent = 'Unable to create account. Try another email.';
+        regErr.style.display = 'block';
+      }
+    } catch (err) {
+      console.error(err);
+      regErr.textContent = err.message || 'An error occurred. Please try again.';
+      regErr.style.display = 'block';
     }
-});
+  });
 </script>
-
 </body>
 </html>

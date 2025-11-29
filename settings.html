@@ -1,130 +1,180 @@
 <!doctype html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Voltix - Settings</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voltix - Settings</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-
 <div class="container app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="profile">
-            <div class="avatar" id="sidebar_avatar">V</div>
-            <div>
-                <div id="sidebar_name" style="font-weight:800">Guest</div>
-                <div class="small">Active</div>
-            </div>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="profile">
+      <div class="avatar" id="sidebar_avatar">V</div>
+      <div>
+        <div id="sidebar_name" style="font-weight:800">Guest</div>
+        <div class="small">Active</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="dashboard.html" class="side-link">Dashboard</a>
+      <a href="calculator.html" class="side-link">Calculator</a>
+      <a href="settings.html" class="side-link active">Settings</a>
+      <a href="#" class="side-link"
+         onclick="signOut(); window.location.href='index.html'; return false;">
+        Sign Out
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div>
+      <div class="page-title">Settings</div>
+      <div class="page-sub small">Manage your profile and default rates</div>
+    </div>
+
+    <div class="panels settings-panels">
+
+      <!-- Profile -->
+      <div class="panel">
+        <h3>Profile</h3>
+
+        <form id="profileForm" class="settings-form">
+          <div class="settings-row">
+            <label>
+              First name
+              <input type="text" id="set_firstName" required>
+            </label>
+            <label>
+              Last name
+              <input type="text" id="set_lastName" required>
+            </label>
+          </div>
+
+          <label>
+            Email
+            <input type="email" id="set_email" required>
+          </label>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary">
+              Save Profile
+            </button>
+            <div id="profile_msg" class="settings-msg"></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Preferences -->
+      <div class="panel">
+        <h3>Preferences</h3>
+
+        <form id="prefsForm" class="settings-form">
+          <div class="settings-row">
+            <label>
+              Default rate (₱ per kWh)
+              <input type="number" id="set_rate" step="0.01" min="0">
+            </label>
+            <label>
+              Default daily hours
+              <input type="number" id="set_default_hours" step="0.1" min="0">
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn-primary">
+              Save Preferences
+            </button>
+            <div id="prefs_msg" class="settings-msg"></div>
+          </div>
+        </form>
+
+        <hr class="settings-divider">
+
+        <div class="danger-zone">
+          <h4>Danger zone</h4>
+          <p class="small">
+            Clear all saved calculator data (months, records, and totals).
+          </p>
+          <button id="btn_clear_data" class="btn-primary btn-secondary">
+            Clear calculator data
+          </button>
         </div>
+      </div>
 
-        <nav class="nav">
-            <a href="dashboard.html">Dashboard</a>
-            <a href="calculator.html">Calculator</a>
-            <a href="settings.html">Settings</a>
-            <a href="#" onclick="signOut()">Sign Out</a>
-        </nav>
-    </aside>
-
-    <!-- MAIN -->
-    <main class="main">
-        <div class="page-title">Account Settings</div>
-
-        <div class="settings-grid">
-
-            <!-- Profile Box -->
-            <div class="settings-panel" style="text-align:center">
-                <div class="avatar" id="profile_initial" style="font-size:28px">V</div>
-                <div id="profile_name" style="margin-top:8px; font-weight:800">Name</div>
-                <div id="profile_email" class="small">email</div>
-            </div>
-
-            <!-- Right Side Panels -->
-            <div>
-
-                <!-- PERSONAL INFO -->
-                <div class="settings-panel">
-                    <h3>Personal Information</h3>
-
-                    <div style="display:flex; gap:8px;">
-                        <div style="flex:1">
-                            <label class="small">First</label>
-                            <input id="s_first" style="width:100%">
-                        </div>
-
-                        <div style="flex:1">
-                            <label class="small">Middle</label>
-                            <input id="s_middle">
-                        </div>
-
-                        <div style="flex:1">
-                            <label class="small">Last</label>
-                            <input id="s_last">
-                        </div>
-                    </div>
-
-                    <div style="margin-top:8px;">
-                        <label class="small">Email</label>
-                        <input id="s_email" style="width:100%">
-                    </div>
-
-                    <div style="margin-top:8px;">
-                        <label class="small">Phone</label>
-                        <input id="s_phone" style="width:100%">
-                    </div>
-
-                    <div style="text-align:right; margin-top:8px;">
-                        <button id="saveProfile" class="btn-primary">Save</button>
-                    </div>
-                </div>
-
-                <!-- CHANGE PASSWORD -->
-                <div class="settings-panel" style="margin-top:8px;">
-                    <h3>Change Password</h3>
-
-                    <label class="small">Current Password</label>
-                    <input id="cur_pass" type="password" style="width:100%">
-
-                    <label class="small">New Password</label>
-                    <input id="new_pass" type="password" style="width:100%">
-
-                    <label class="small">Confirm New Password</label>
-                    <input id="confirm_pass" type="password" style="width:100%">
-
-                    <div style="text-align:right; margin-top:8px;">
-                        <button id="chgPassBtn" class="btn-primary">Change Password</button>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-    </main>
-
+    </div>
+  </main>
 </div>
 
-<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/settings.js"></script>
-
 <script>
 try {
-    const cur = getCurrent();
-    if (!cur) window.location.href = 'login.html';
+  const cur = getCurrent();
+  if (!cur) window.location.href = 'login.html';
 
-    document.getElementById('sidebar_avatar').textContent =
-        cur.firstName ? cur.firstName.charAt(0) : 'V';
+  document.getElementById('sidebar_avatar').textContent =
+    cur.firstName ? cur.firstName.charAt(0) : 'V';
 
-    document.getElementById('sidebar_name').textContent =
-        (cur.firstName || '') + ' ' + (cur.lastName || '');
+  document.getElementById('sidebar_name').textContent =
+    (cur.firstName || '') + ' ' + (cur.lastName || '');
 
-    initSettings();
+  if (typeof loadSettings === 'function') {
+    loadSettings();
+  }
+
+  const profileForm = document.getElementById('profileForm');
+  const prefsForm = document.getElementById('prefsForm');
+  const profileMsg = document.getElementById('profile_msg');
+  const prefsMsg = document.getElementById('prefs_msg');
+
+  profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    profileMsg.textContent = '';
+
+    const firstName = document.getElementById('set_firstName').value.trim();
+    const lastName = document.getElementById('set_lastName').value.trim();
+    const email = document.getElementById('set_email').value.trim();
+
+    try {
+      await updateProfile({ firstName, lastName, email });
+      profileMsg.textContent = 'Profile saved.';
+    } catch (err) {
+      console.error(err);
+      profileMsg.textContent = err.message || 'Could not save profile.';
+    }
+  });
+
+  prefsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    prefsMsg.textContent = '';
+
+    const rate = parseFloat(document.getElementById('set_rate').value) || 0;
+    const defaultHours = parseFloat(document.getElementById('set_default_hours').value) || 0;
+
+    try {
+      await updatePreferences({ rate, defaultHours });
+      prefsMsg.textContent = 'Preferences saved.';
+    } catch (err) {
+      console.error(err);
+      prefsMsg.textContent = 'Could not save preferences.';
+    }
+  });
+
+  document.getElementById('btn_clear_data').addEventListener('click', () => {
+    if (!confirm('Clear all calculator data? This cannot be undone.')) return;
+    localStorage.removeItem('voltix_months');
+    prefsMsg.textContent = 'Calculator data cleared.';
+  });
+
 } catch (e) {
-    console.error(e);
+  console.error(e);
 }
 </script>
-
 </body>
 </html>

@@ -1,99 +1,49 @@
-/* settings.js */
+// settings.js – profile & preferences
 
-function initSettings() {
-  const cur = getCurrent();
-  if (!cur) return;
+const PREF_RATE_KEY = "voltix_default_rate";
+const PREF_HOURS_KEY = "voltix_default_hours";
 
-  /* -------------------- PROFILE DISPLAY -------------------- */
-  const profInitial = document.getElementById('profile_initial');
-  const profName = document.getElementById('profile_name');
-  const profEmail = document.getElementById('profile_email');
+function loadSettings() {
+  const user = getCurrent && getCurrent();
+  if (user) {
+    const firstNameEl = document.getElementById("set_firstName");
+    const lastNameEl = document.getElementById("set_lastName");
+    const emailEl = document.getElementById("set_email");
 
-  if (profInitial) profInitial.textContent = cur.firstName ? cur.firstName.charAt(0) : 'V';
-  if (profName) profName.textContent = `${cur.firstName || ''} ${cur.lastName || ''}`;
-  if (profEmail) profEmail.textContent = cur.email || '';
-
-  /* -------------------- INPUT FIELDS -------------------- */
-  const fFirst = document.getElementById('s_first');
-  const fMiddle = document.getElementById('s_middle');
-  const fLast = document.getElementById('s_last');
-  const fEmail = document.getElementById('s_email');
-  const fPhone = document.getElementById('s_phone');
-
-  if (fFirst) fFirst.value = cur.firstName || '';
-  if (fMiddle) fMiddle.value = cur.middleName || '';
-  if (fLast) fLast.value = cur.lastName || '';
-  if (fEmail) fEmail.value = cur.email || '';
-  if (fPhone) fPhone.value = cur.phone || '';
-
-  /* -------------------- SAVE PROFILE -------------------- */
-  const saveBtn = document.getElementById('saveProfile');
-  if (saveBtn) {
-    saveBtn.addEventListener('click', () => {
-      const curu = getCurrent() || {};
-
-      curu.firstName = fFirst.value;
-      curu.middleName = fMiddle.value;
-      curu.lastName = fLast.value;
-      curu.email = fEmail.value;
-      curu.phone = fPhone.value;
-
-      let users = getUsers();
-      users = users.map(u => (u.id === curu.id ? curu : u));
-
-      setUsers(users);
-      setCurrent(curu);
-
-      alert('Profile saved');
-
-      // Update sidebar
-      const sideAvatar = document.getElementById('sidebar_avatar');
-      const sideName = document.getElementById('sidebar_name');
-
-      if (sideAvatar) sideAvatar.textContent = curu.firstName ? curu.firstName.charAt(0) : 'V';
-      if (sideName) sideName.textContent = `${curu.firstName || ''} ${curu.lastName || ''}`;
-    });
+    if (firstNameEl) firstNameEl.value = user.firstName || "";
+    if (lastNameEl) lastNameEl.value = user.lastName || "";
+    if (emailEl) emailEl.value = user.email || "";
   }
 
-  /* -------------------- CHANGE PASSWORD -------------------- */
-  const chgBtn = document.getElementById('chgPassBtn');
-  if (chgBtn) {
-    chgBtn.addEventListener('click', () => {
-      const curu = getCurrent() || {};
+  const rateEl = document.getElementById("set_rate");
+  const hoursEl = document.getElementById("set_default_hours");
 
-      const curPass = document.getElementById('cur_pass').value || '';
-      const newPass = document.getElementById('new_pass').value || '';
-      const confPass = document.getElementById('confirm_pass').value || '';
+  const storedRate = parseFloat(localStorage.getItem(PREF_RATE_KEY) || "0");
+  const storedHours = parseFloat(localStorage.getItem(PREF_HOURS_KEY) || "0");
 
-      if (!curu.password) {
-        alert('No password set');
-        return;
-      }
-
-      if (curPass !== curu.password) {
-        alert('Current password incorrect');
-        return;
-      }
-
-      if (newPass.length < 4) {
-        alert('Password too short');
-        return;
-      }
-
-      if (newPass !== confPass) {
-        alert('Passwords do not match');
-        return;
-      }
-
-      curu.password = newPass;
-
-      let users = getUsers();
-      users = users.map(u => (u.id === curu.id ? curu : u));
-
-      setUsers(users);
-      setCurrent(curu);
-
-      alert('Password changed');
-    });
+  if (rateEl && !isNaN(storedRate) && storedRate > 0) {
+    rateEl.value = storedRate;
+  }
+  if (hoursEl && !isNaN(storedHours) && storedHours > 0) {
+    hoursEl.value = storedHours;
   }
 }
+
+async function updatePreferences({ rate, defaultHours }) {
+  localStorage.setItem(PREF_RATE_KEY, String(rate || 0));
+  localStorage.setItem(PREF_HOURS_KEY, String(defaultHours || 0));
+  return true;
+}
+
+function getDefaultRate() {
+  return parseFloat(localStorage.getItem(PREF_RATE_KEY) || "0") || 0;
+}
+
+function getDefaultHours() {
+  return parseFloat(localStorage.getItem(PREF_HOURS_KEY) || "0") || 0;
+}
+
+window.loadSettings = loadSettings;
+window.updatePreferences = updatePreferences;
+window.getDefaultRate = getDefaultRate;
+window.getDefaultHours = getDefaultHours;

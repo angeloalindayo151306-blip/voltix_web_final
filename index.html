@@ -1,71 +1,210 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voltix - Where Energy Meets Innovation</title>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/landing.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voltix - Where Energy Meets Innovation</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 
 <body>
-
 <header class="landing-header">
-    <div class="brand">
-        ⚡ Voltix  
-        <div class="small-sub">Where Energy Meets Innovation</div>
+  <div class="brand">
+    <span class="brand-icon">⚡</span>
+    <div class="brand-text">
+      <span class="brand-name">Voltix</span>
+      <span class="small-sub">Where Energy Meets Innovation</span>
     </div>
-    <a href="login.html" class="btn-signin">Sign In</a>
+  </div>
+
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How it Works</a>
+    <a href="#cta">Pricing</a>
+  </nav>
+
+  <div class="header-actions">
+    <a href="login.html" class="btn-outline">Sign In</a>
+    <a href="register.html" class="btn-primary small">Get Started</a>
+  </div>
 </header>
 
-<section class="hero">
-    <div class="hero-icon">⚡</div>
-    <div class="tagline">Where Energy Meets Innovation</div>
+<main>
+  <!-- Hero Section -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-content">
+      <p class="badge">NEW • Smart energy insights in seconds</p>
+      <h1 id="hero-heading">
+        Take control of your electricity <span class="accent">usage &amp; cost</span>.
+      </h1>
+      <p class="hero-subtitle">
+        Voltix turns your appliance list into clear cost breakdowns, saving tips, and
+        easy‑to‑read charts — all without complicated spreadsheets.
+      </p>
 
-    <p>
-        Track your electricity consumption, estimate costs, and manage your energy usage efficiently with Voltix — your intelligent energy management companion.
-    </p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn-primary hero-main-btn">Get Started Free</a>
+        <button class="btn-ghost" type="button" id="scrollToFeatures">
+          See how it works
+        </button>
+      </div>
 
-    <a href="register.html" class="btn-primary">Get Started</a>
+      <p class="hero-note">
+        No credit card required • Works on desktop &amp; mobile • Data stored securely
+      </p>
+    </div>
+
+    <div class="hero-card" aria-hidden="true">
+      <div class="hero-card-header">
+        <span>Today’s Estimate</span>
+        <span class="pill pill-green">On track</span>
+      </div>
+
+      <div class="hero-metric">
+        <span class="hero-metric-label">Estimated Monthly Bill</span>
+        <span class="hero-metric-value">$68.40</span>
+        <span class="hero-metric-change">–$14.20 vs last month</span>
+      </div>
+
+      <div class="hero-bars">
+        <div class="bar">
+          <span>Lighting</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 25%;"></div></div>
+          <span class="bar-value">$12.10</span>
+        </div>
+        <div class="bar">
+          <span>Cooling</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 55%;"></div></div>
+          <span class="bar-value">$31.70</span>
+        </div>
+        <div class="bar">
+          <span>Appliances</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 35%;"></div></div>
+          <span class="bar-value">$24.60</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ <!-- Features -->
+<section id="features" class="features section" aria-labelledby="features-heading">
+  <h2 id="features-heading" class="section-title">Why Choose Voltix?</h2>
+  <p class="section-subtitle">
+    Built for homeowners, renters, and facility managers who want clear,
+    actionable energy insights — not just numbers.
+  </p>
+
+  <div class="features-grid">
+    <article class="feature-card fade-in">
+      <div class="feature-icon">📱</div>
+      <h3 class="feature-title">Accurate Calculations</h3>
+      <p class="feature-desc">
+        Get precise estimates of your electricity costs based on your appliances,
+        power ratings, and actual usage patterns.
+      </p>
+    </article>
+
+    <article class="feature-card fade-in">
+      <div class="feature-icon">📊</div>
+      <h3 class="feature-title">Save Money</h3>
+      <p class="feature-desc">
+        Identify high‑consumption devices instantly and see how much you save
+        by adjusting hours of use or switching to efficient models.
+      </p>
+    </article>
+
+    <article class="feature-card fade-in">
+      <div class="feature-icon">🔧</div>
+      <h3 class="feature-title">Simple &amp; Intuitive</h3>
+      <p class="feature-desc">
+        No spreadsheets, no formulas. Just enter your appliances and Voltix
+        handles the math, graphs, and recommendations.
+      </p>
+    </article>
+
+    <article class="feature-card fade-in">
+      <div class="feature-icon">☁️</div>
+      <h3 class="feature-title">Works Anywhere</h3>
+      <p class="feature-desc">
+        Access your dashboard from any device. Your latest calculations are
+        available wherever you are.
+      </p>
+    </article>
+  </div>
 </section>
 
-<h3 class="section-title">Why Choose Voltix?</h3>
+  <!-- How it Works -->
+  <section id="how-it-works" class="section how-it-works" aria-labelledby="how-heading">
+    <h2 id="how-heading" class="section-title">How Voltix Works</h2>
 
-<div class="features">
-    <div class="feature-card">
-        <div class="feature-icon">📱</div>
-        <div class="feature-title">Accurate Calculations</div>
-        <div class="feature-desc">
-            Get precise estimates of your electricity costs based on your appliances and usage patterns.
-        </div>
+    <ol class="steps">
+      <li>
+        <h3>1. Add your appliances</h3>
+        <p>
+          Enter each device’s power rating (in watts) and average hours of use.
+          Voltix includes presets for common appliances.
+        </p>
+      </li>
+      <li>
+        <h3>2. Set your electricity rate</h3>
+        <p>
+          Use your local kWh rate from your bill or choose a typical value based
+          on your region.
+        </p>
+      </li>
+      <li>
+        <h3>3. See costs &amp; savings</h3>
+        <p>
+          Get a full monthly cost breakdown, identify energy hogs, and explore
+          “what‑if” scenarios in seconds.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta" class="cta-section" aria-labelledby="cta-heading">
+    <div class="cta-inner">
+      <h2 id="cta-heading">Ready to Take Control of Your Electric Bill?</h2>
+      <p>
+        Start calculating your electricity costs today and discover how much you
+        can save with smarter energy usage.
+      </p>
+
+      <div class="cta-actions">
+        <a href="calculator.html" class="btn-primary cta-btn">
+          Start Calculating Now
+        </a>
+        <a href="login.html" class="btn-outline cta-secondary">
+          View My Dashboard
+        </a>
+      </div>
+
+      <p class="cta-note">
+        You can always update your appliance list later — Voltix keeps your data
+        in sync.
+      </p>
     </div>
+  </section>
+</main>
 
-    <div class="feature-card">
-        <div class="feature-icon">📊</div>
-        <div class="feature-title">Save Money</div>
-        <div class="feature-desc">
-            Identify high-consumption appliances and find ways to reduce your monthly electric bill.
-        </div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p>© 2025 <strong>Voltix</strong>. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Support</a>
     </div>
-
-    <div class="feature-card">
-        <div class="feature-icon">🔧</div>
-        <div class="feature-title">Easy to Use</div>
-        <div class="feature-desc">
-            Simple interface to input your appliances and instantly see detailed cost breakdowns.
-        </div>
-    </div>
-</div>
-
-<div class="cta-section">
-    <p>Ready to Take Control of Your Electric Bill?</p>
-    <p>Start calculating your electricity costs today and discover how much you can save.</p>
-
-    <a href="calculator.html" class="btn-primary cta-btn">Start Calculating Now</a>
-</div>
-
-<footer>
-    © 2025 <strong>Voltix</strong>. All rights reserved.
+  </div>
 </footer>
 
 <script src="js/app.js"></script>

@@ -1,135 +1,168 @@
-/* calculator.js */
+// calculator.js – month-based electricity calculator
+
+const MONTHS_KEY = "voltix_months";
+
+function getMonths() {
+  const raw = localStorage.getItem(MONTHS_KEY);
+  return raw ? JSON.parse(raw) : {};
+}
+function setMonths(months) {
+  localStorage.setItem(MONTHS_KEY, JSON.stringify(months));
+}
 
 function initCalculator() {
-  ensureSetup();
+  const monthSelect = document.getElementById("month_select");
+  const inpW = document.getElementById("inp_w");
+  const inpH = document.getElementById("inp_h");
+  const inpPrice = document.getElementById("inp_price");
+  const btnCalc = document.getElementById("btn_calc");
+  const btnPreview = document.getElementById("btn_preview");
 
-  // Load months into dropdown
-  const months = Object.keys(getMonths());
-  const sel = document.getElementById('month_select');
+  const months = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+  monthSelect.innerHTML = "";
+  months.forEach((m, i) => {
+    const opt = document.createElement("option");
+    opt.value = i + 1;
+    opt.textContent = m;
+    monthSelect.appendChild(opt);
+  });
+  const now = new Date();
+  monthSelect.value = now.getMonth() + 1 + "";
 
-  if (sel) {
-    sel.innerHTML = months.map(m => `<option>${m}</option>`).join('');
-  }
+  // defaults from settings
+  const defaultRate = typeof getDefaultRate === "function" ? getDefaultRate() : 0;
+  const defaultHours = typeof getDefaultHours === "function" ? getDefaultHours() : 0;
+  if (defaultRate > 0 && !inpPrice.value) inpPrice.value = defaultRate;
+  if (defaultHours > 0 && !inpH.value) inpH.value = defaultHours;
 
-  // --- Preview button ---
-  const previewBtn = document.getElementById('btn_preview');
-  if (previewBtn) {
-    previewBtn.addEventListener('click', () => {
-      const w = Number(document.getElementById('inp_w').value) || 0;
-      const h = Number(document.getElementById('inp_h').value) || 0;
-      const rate = Number(document.getElementById('inp_price').value) || 1;
+  btnPreview.addEventListener("click", () => {
+    const res = computeCurrent();
+    if (!res) return;
+    const { kwh, cost, rate, monthName } = res;
+    showPreview({ kwh, cost, rate, monthName });
+  });
 
-      const kwh = (w / 1000) * h;
-      const cost = kwh * rate;
+  btnCalc.addEventListener("click", () => {
+    const res = computeCurrent();
+    if (!res) return;
+    const { kwh, cost, rate, monthName, monthIndex } = res;
 
-      document.getElementById('preview').textContent =
-        `${kwh.toFixed(3)} kWh • ₱${cost.toFixed(2)}`;
+    const monthsMap = getMonths();
+    const key = String(monthIndex);
+    if (!monthsMap[key]) monthsMap[key] = [];
+
+    monthsMap[key].push({
+      kwh,
+      rate,
+      cost,
+      month: monthName,
+      createdAt: new Date().toISOString()
     });
-  }
 
-  // --- Calculate + Save button ---
-  const calcBtn = document.getElementById('btn_calc');
-  if (calcBtn) {
-    calcBtn.addEventListener('click', () => {
-      const month = document.getElementById('month_select').value;
-      const w = Number(document.getElementById('inp_w').value) || 0;
-      const h = Number(document.getElementById('inp_h').value) || 0;
-      const rate = Number(document.getElementById('inp_price').value) || 1;
-
-      if (!month) {
-        alert('Choose month');
-        return;
-      }
-
-      const kwh = (w / 1000) * h;
-      const cost = kwh * rate;
-
-      const entry = {
-        id: Date.now(),
-        date: new Date().toISOString(),
-        kwh,
-        cost,
-        rate,
-        watts: w,
-        hours: h
-      };
-
-      const monthsData = getMonths();
-      monthsData[month].push(entry);
-      saveMonths(monthsData);
-
-      alert(`Saved to ${month}`);
-
-      if (typeof renderResults === 'function') renderResults();
-      if (typeof updateDashboard === 'function') updateDashboard();
-    });
-  }
-
-  // Initial results if table exists
-  if (typeof renderResults === 'function') {
+    setMonths(monthsMap);
     renderResults();
+
+    if (typeof window.refreshCalculatorTotals === "function") {
+      window.refreshCalculatorTotals();
+    }
+
+    showPreview({ kwh, cost, rate, monthName, saved: true });
+  });
+
+  function computeCurrent() {
+    const monthIndex = parseInt(monthSelect.value, 10);
+    const monthName = months[monthIndex - 1];
+
+    const w = parseFloat(inpW.value);
+    const h = parseFloat(inpH.value);
+    const rate = parseFloat(inpPrice.value);
+
+    if (!w || !h || !rate) {
+      alert("Please enter power (W), daily hours, and price per kWh.");
+      return null;
+    }
+
+    const days = 30;
+    const kwh = (w * h * days) / 1000;
+    const cost = kwh * rate;
+
+    return { kwh, cost, rate, monthName, monthIndex };
   }
 }
-
-/* -----------------------------------
-   Render Results Table
------------------------------------- */
 
 function renderResults() {
-  const tbody = document.getElementById('resultsBody');
-  if (!tbody) return;
+  const body = document.getElementById("resultsBody");
+  if (!body) return;
 
-  const monthsData = getMonths();
-  const all = [];
-
-  // Flatten all months
-  Object.keys(monthsData).forEach(month => {
-    monthsData[month].forEach(entry => {
-      all.push({ ...entry, month });
-    });
+  const months = getMonths();
+  const entries = [];
+  Object.keys(months).forEach(key => {
+    months[key].forEach(e => entries.push(e));
   });
 
-  // Sort newest first
-  all.sort((a, b) => new Date(b.date) - new Date(a.date));
+  entries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-  // Render table rows
-  tbody.innerHTML = all
-    .map(e => `
-      <tr>
-        <td>${e.month}</td>
-        <td>${e.kwh.toFixed(2)}</td>
-        <td>₱${e.rate.toFixed(2)}</td>
-        <td>₱${e.cost.toFixed(2)}</td>
-        <td>${new Date(e.date).toLocaleDateString()}</td>
-        <td>
-          <button class="del" data-id="${e.id}" data-month="${e.month}">
-            Delete
-          </button>
-        </td>
-      </tr>
-    `)
-    .join('');
-
-  // Delete handlers
-  tbody.querySelectorAll('.del').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (!confirm('Delete?')) return;
-
-      const id = Number(btn.getAttribute('data-id'));
-      const month = btn.getAttribute('data-month');
-
-      const monthsData = getMonths();
-      const arr = monthsData[month] || [];
-      const ix = arr.findIndex(x => x.id === id);
-
-      if (ix > -1) {
-        arr.splice(ix, 1);
-        saveMonths(monthsData);
-
-        renderResults();
-        updateDashboard();
-        alert('Deleted');
-      }
-    });
+  body.innerHTML = "";
+  entries.forEach((e, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${e.month}</td>
+      <td>${e.kwh.toFixed(2)}</td>
+      <td>₱${e.rate.toFixed(2)}</td>
+      <td>₱${e.cost.toFixed(2)}</td>
+      <td>${new Date(e.createdAt).toLocaleString()}</td>
+      <td><button class="btn-primary btn-secondary" data-idx="${idx}">Delete</button></td>
+    `;
+    body.appendChild(tr);
   });
+
+  body.onclick = function (ev) {
+    const btn = ev.target.closest("button[data-idx]");
+    if (!btn) return;
+
+    const index = parseInt(btn.dataset.idx, 10);
+    const flat = [];
+    Object.keys(months).forEach(mKey => {
+      months[mKey].forEach((e, i) => {
+        flat.push({ mKey, i, e });
+      });
+    });
+
+    const target = flat[index];
+    if (!target) return;
+
+    months[target.mKey].splice(target.i, 1);
+    if (!months[target.mKey].length) delete months[target.mKey];
+
+    setMonths(months);
+    renderResults();
+
+    if (typeof window.refreshCalculatorTotals === "function") {
+      window.refreshCalculatorTotals();
+    }
+  };
 }
+
+function showPreview({ kwh, cost, rate, monthName, saved }) {
+  const box = document.getElementById("preview");
+  if (!box) return;
+
+  box.innerHTML = `
+    <div><strong>${monthName}</strong></div>
+    <div style="margin-top:4px">
+      Estimated usage: <strong>${kwh.toFixed(2)} kWh</strong><br>
+      Rate: <strong>₱${rate.toFixed(2)} / kWh</strong><br>
+      Total: <strong>₱${cost.toFixed(2)}</strong>
+    </div>
+    ${saved
+      ? '<div style="margin-top:4px;color:#4ade80;font-size:0.8rem;">Saved to your records.</div>'
+      : ''}
+  `;
+}
+
+window.getMonths = getMonths;
+window.initCalculator = initCalculator;
+window.renderResults = renderResults;
