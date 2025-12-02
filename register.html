@@ -64,7 +64,16 @@
   </div>
 </div>
 
+<!-- 1. Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<!-- 2. Your config: creates the `supabase` client -->
+<script src="js/supabase-config.js"></script>
+
+<!-- 3. Auth helpers (signUp, getCurrent, etc.) -->
 <script src="js/auth.js"></script>
+
+<!-- 4. Page-specific logic -->
 <script>
   const loggedIn = getCurrent && getCurrent();
   if (loggedIn) window.location.href = 'dashboard.html';

@@ -94,9 +94,19 @@
   </main>
 </div>
 
+<!-- 1. Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<!-- 2. Supabase config (creates `supabase` client) -->
+<script src="js/supabase-config.js"></script>
+
+<!-- 3. Auth helpers (getCurrent, signOut, etc.) -->
 <script src="js/auth.js"></script>
+
+<!-- 4. Calculator logic -->
 <script src="js/calculator.js"></script>
 
+<!-- 5. Page-specific setup -->
 <script>
 try {
   const cur = getCurrent();
@@ -133,6 +143,5 @@ try {
   console.error(e);
 }
 </script>
-
 </body>
 </html>

@@ -1,131 +1,97 @@
-// auth.js – simple localStorage-based auth for Voltix
+// js/auth.js
+// Simple auth helpers using Supabase v2 + localStorage
 
-const USERS_KEY = "voltix_users";
-const CURRENT_USER_KEY = "voltix_current_user";
+const USERS_KEY = 'voltix_current_user';
 
-/**
- * Load all users from storage.
- * Shape: [{ id, firstName, lastName, email, password }]
- */
-function getUsers() {
-  const raw = localStorage.getItem(USERS_KEY);
-  return raw ? JSON.parse(raw) : [];
+// Save / load current user in localStorage
+function saveCurrentUser(user) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(user));
 }
 
-function saveUsers(users) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-}
-
-/**
- * Returns the currently signed-in user object, or null.
- */
 function getCurrent() {
-  const raw = localStorage.getItem(CURRENT_USER_KEY);
-  return raw ? JSON.parse(raw) : null;
-}
-
-/**
- * Internal helper: set current user.
- */
-function setCurrent(user) {
-  if (!user) {
-    localStorage.removeItem(CURRENT_USER_KEY);
-    return;
+  const raw = localStorage.getItem(USERS_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    console.error("Failed to parse current user from localStorage", e);
+    return null;
   }
-  const clean = {
-    id: user.id,
-    firstName: user.firstName || "",
-    lastName: user.lastName || "",
-    email: user.email || ""
-  };
-  localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(clean));
 }
 
-/**
- * Create a new user.
- * signUp({ firstName, lastName, email, password }) -> true / throws
- */
+function clearCurrent() {
+  localStorage.removeItem(USERS_KEY);
+}
+
+// Sign up a new user with Supabase
 async function signUp({ firstName, lastName, email, password }) {
-  email = (email || "").trim().toLowerCase();
-  if (!email || !password) throw new Error("Missing email or password");
-
-  const users = getUsers();
-  if (users.find(u => u.email === email)) {
-    throw new Error("Email already registered");
-  }
-
-  const user = {
-    id: Date.now().toString(36),
-    firstName: firstName || "",
-    lastName: lastName || "",
+  const { data, error } = await supabase.auth.signUp({
     email,
-    password   // NOTE: plain text – fine for a demo, not for production
-  };
+    password,
+    options: {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+      },
+    },
+  });
 
-  users.push(user);
-  saveUsers(users);
-  setCurrent(user);
-  return true;
-}
-
-/**
- * Sign in with email and password.
- * signIn(email, password) -> true / false
- */
-async function signIn(email, password) {
-  email = (email || "").trim().toLowerCase();
-  const users = getUsers();
-  const user = users.find(u => u.email === email && u.password === password);
-  if (!user) return false;
-  setCurrent(user);
-  return true;
-}
-
-/**
- * Sign out current user.
- */
-function signOut() {
-  setCurrent(null);
-  // You can redirect in HTML (onclick handler) if desired
-}
-
-/**
- * Update profile for current user.
- * updateProfile({ firstName, lastName, email })
- */
-async function updateProfile({ firstName, lastName, email }) {
-  const cur = getCurrent();
-  if (!cur) throw new Error("Not logged in");
-
-  const users = getUsers();
-  const idx = users.findIndex(u => u.id === cur.id);
-  if (idx === -1) throw new Error("User not found");
-
-  const newEmail = (email || "").trim().toLowerCase();
-
-  // Ensure email unique if changed
-  if (
-    newEmail &&
-    newEmail !== users[idx].email &&
-    users.some(u => u.email === newEmail)
-  ) {
-    throw new Error("Email already in use");
+  if (error) {
+    console.error("Sign up error:", error);
+    return false; // register.html will show a generic error message
   }
 
-  users[idx].firstName = firstName || "";
-  users[idx].lastName = lastName || "";
-  users[idx].email = newEmail || users[idx].email;
+  const user = data.user;
+  if (user) {
+    saveCurrentUser({
+      id: user.id,
+      email: user.email,
+      firstName,
+      lastName,
+    });
+  }
 
-  saveUsers(users);
-
-  // update current session object
-  setCurrent(users[idx]);
   return true;
 }
 
-// For convenience in console
-window.getCurrent = getCurrent;
-window.signIn = signIn;
-window.signUp = signUp;
-window.signOut = signOut;
-window.updateProfile = updateProfile;
+// Sign in existing user with Supabase
+async function signIn(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    console.error("Sign in error:", error);
+    return false; // login.html will show "Invalid email or password."
+  }
+
+  const user = data.user;
+  if (user) {
+    const md = user.user_metadata || {};
+    saveCurrentUser({
+      id: user.id,
+      email: user.email,
+      firstName: md.first_name || "",
+      lastName: md.last_name || "",
+    });
+  }
+
+  return true;
+}
+
+// Log out the user
+async function signOut() {
+  await supabase.auth.signOut();
+  clearCurrent();
+}
+
+// For protected pages (dashboard, etc.)
+function requireAuth() {
+  const user = getCurrent();
+  if (!user) {
+    window.location.href = 'login.html';
+    return null;
+  }
+  return user;
+}

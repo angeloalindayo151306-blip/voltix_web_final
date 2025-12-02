@@ -6,8 +6,63 @@ function getMonths() {
   const raw = localStorage.getItem(MONTHS_KEY);
   return raw ? JSON.parse(raw) : {};
 }
+
 function setMonths(months) {
   localStorage.setItem(MONTHS_KEY, JSON.stringify(months));
+}
+
+// Save a calculation row into Supabase (in the background)
+async function saveCalculationToSupabase({ monthIndex, monthName, kwh, rate, cost, createdAt }) {
+  try {
+    console.log("saveCalculationToSupabase called with:", {
+      monthIndex,
+      monthName,
+      kwh,
+      rate,
+      cost,
+      createdAt,
+    });
+
+    if (typeof getCurrent !== "function") {
+      console.warn("getCurrent is not a function");
+      return;
+    }
+    if (typeof supabase === "undefined") {
+      console.warn("supabase is undefined");
+      return;
+    }
+
+    const user = getCurrent();
+    console.log("Current user from getCurrent():", user);
+
+    if (!user || !user.id) {
+      console.warn("No user or user.id missing; skipping Supabase insert");
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("calculations")
+      .insert([
+        {
+          user_id: user.id,
+          month_index: monthIndex,
+          month_name: monthName,
+          kwh,
+          rate,
+          cost,
+          created_at: createdAt,
+        },
+      ])
+      .select();
+
+    console.log("Supabase insert result:", { data, error });
+
+    if (error) {
+      console.error("Supabase insert error:", error);
+    }
+  } catch (err) {
+    console.error("Unexpected error saving to Supabase:", err);
+  }
 }
 
 function initCalculator() {
@@ -19,8 +74,8 @@ function initCalculator() {
   const btnPreview = document.getElementById("btn_preview");
 
   const months = [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
   ];
   monthSelect.innerHTML = "";
   months.forEach((m, i) => {
@@ -45,7 +100,8 @@ function initCalculator() {
     showPreview({ kwh, cost, rate, monthName });
   });
 
-  btnCalc.addEventListener("click", () => {
+  // Make this async so we can await Supabase insert
+  btnCalc.addEventListener("click", async () => {
     const res = computeCurrent();
     if (!res) return;
     const { kwh, cost, rate, monthName, monthIndex } = res;
@@ -54,12 +110,15 @@ function initCalculator() {
     const key = String(monthIndex);
     if (!monthsMap[key]) monthsMap[key] = [];
 
+    const createdAt = new Date().toISOString();
+
+    // Save locally (existing behavior)
     monthsMap[key].push({
       kwh,
       rate,
       cost,
       month: monthName,
-      createdAt: new Date().toISOString()
+      createdAt
     });
 
     setMonths(monthsMap);
@@ -68,6 +127,16 @@ function initCalculator() {
     if (typeof window.refreshCalculatorTotals === "function") {
       window.refreshCalculatorTotals();
     }
+
+    // Save to Supabase in the background
+    saveCalculationToSupabase({
+      monthIndex,
+      monthName,
+      kwh,
+      rate,
+      cost,
+      createdAt,
+    });
 
     showPreview({ kwh, cost, rate, monthName, saved: true });
   });

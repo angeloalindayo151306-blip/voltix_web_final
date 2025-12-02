@@ -105,28 +105,38 @@
   </main>
 </div>
 
+<!-- 1. Supabase library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<!-- 2. Supabase configuration -->
+<script src="js/supabase-config.js"></script>
+
+<!-- 3. Auth helpers (getCurrent, signOut, etc.) -->
 <script src="js/auth.js"></script>
+
+<!-- 4. Dashboard logic (MONTHS_KEY, updateDashboard, etc.) -->
 <script src="js/dashboard.js"></script>
 
+<!-- 5. Page-specific setup -->
 <script>
-try {
-  const cur = getCurrent();
-  if (!cur) window.location.href = 'login.html';
+  try {
+    const cur = getCurrent();
+    if (!cur) {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('sidebar_avatar').textContent =
+        cur.firstName ? cur.firstName.charAt(0) : 'V';
 
-  document.getElementById('sidebar_avatar').textContent =
-    cur.firstName ? cur.firstName.charAt(0) : 'V';
+      document.getElementById('sidebar_name').textContent =
+        (cur.firstName || '') + ' ' + (cur.lastName || '');
 
-  document.getElementById('sidebar_name').textContent =
-    (cur.firstName || '') + ' ' + (cur.lastName || '');
-
-  updateDashboard();
-  renderRecentMonths('recent_months');
-  renderMonthsCalendar();
-
-} catch (e) {
-  console.error(e);
-}
+      updateDashboard();
+      renderRecentMonths('recent_months');
+      renderMonthsCalendar();
+    }
+  } catch (e) {
+    console.error(e);
+  }
 </script>
-
 </body>
 </html>
