@@ -58,6 +58,7 @@
 
 <!-- 4. Page-specific logic -->
 <script>
+  // If already logged in, go straight to dashboard
   const existing = getCurrent && getCurrent();
   if (existing) window.location.href = 'dashboard.html';
 
@@ -73,6 +74,7 @@
     try {
       const ok = await signIn(email, password);
       if (ok) {
+        // Checklist: redirect to user dashboard
         window.location.href = 'dashboard.html';
       } else {
         errBox.textContent = 'Invalid email or password.';

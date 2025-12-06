@@ -25,7 +25,7 @@
       <a href="calculator.html" class="side-link">Calculator</a>
       <a href="settings.html" class="side-link active">Settings</a>
       <a href="#" class="side-link"
-         onclick="signOut(); window.location.href='index.html'; return false;">
+         onclick="signOut().then(() => { window.location.href='login.html'; }); return false;">
         Sign Out
       </a>
     </nav>
@@ -126,63 +126,64 @@
 <!-- 5. Page-specific setup -->
 <script>
 try {
-  const cur = getCurrent();
-  if (!cur) window.location.href = 'login.html';
+  const cur = requireAuth();
+  if (!cur) {
+    // requireAuth already redirected to login.html
+  } else {
+    document.getElementById('sidebar_avatar').textContent =
+      cur.firstName ? cur.firstName.charAt(0).toUpperCase() : 'V';
 
-  document.getElementById('sidebar_avatar').textContent =
-    cur.firstName ? cur.firstName.charAt(0) : 'V';
+    document.getElementById('sidebar_name').textContent =
+      (cur.firstName || '') + ' ' + (cur.lastName || '');
 
-  document.getElementById('sidebar_name').textContent =
-    (cur.firstName || '') + ' ' + (cur.lastName || '');
+    if (typeof loadSettings === 'function') {
+      loadSettings();
+    }
 
-  if (typeof loadSettings === 'function') {
-    loadSettings();
+    const profileForm = document.getElementById('profileForm');
+    const prefsForm = document.getElementById('prefsForm');
+    const profileMsg = document.getElementById('profile_msg');
+    const prefsMsg = document.getElementById('prefs_msg');
+
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      profileMsg.textContent = '';
+
+      const firstName = document.getElementById('set_firstName').value.trim();
+      const lastName = document.getElementById('set_lastName').value.trim();
+      const email = document.getElementById('set_email').value.trim();
+
+      try {
+        await updateProfile({ firstName, lastName, email });
+        profileMsg.textContent = 'Profile updated successfully.';
+      } catch (err) {
+        console.error(err);
+        profileMsg.textContent = err.message || 'Could not save profile.';
+      }
+    });
+
+    prefsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      prefsMsg.textContent = '';
+
+      const rate = parseFloat(document.getElementById('set_rate').value) || 0;
+      const defaultHours = parseFloat(document.getElementById('set_default_hours').value) || 0;
+
+      try {
+        await updatePreferences({ rate, defaultHours });
+        prefsMsg.textContent = 'Preferences saved.';
+      } catch (err) {
+        console.error(err);
+        prefsMsg.textContent = 'Could not save preferences.';
+      }
+    });
+
+    document.getElementById('btn_clear_data').addEventListener('click', () => {
+      if (!confirm('Clear all calculator data? This cannot be undone.')) return;
+      localStorage.removeItem('voltix_months');
+      prefsMsg.textContent = 'Calculator data cleared.';
+    });
   }
-
-  const profileForm = document.getElementById('profileForm');
-  const prefsForm = document.getElementById('prefsForm');
-  const profileMsg = document.getElementById('profile_msg');
-  const prefsMsg = document.getElementById('prefs_msg');
-
-  profileForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    profileMsg.textContent = '';
-
-    const firstName = document.getElementById('set_firstName').value.trim();
-    const lastName = document.getElementById('set_lastName').value.trim();
-    const email = document.getElementById('set_email').value.trim();
-
-    try {
-      await updateProfile({ firstName, lastName, email });
-      profileMsg.textContent = 'Profile saved.';
-    } catch (err) {
-      console.error(err);
-      profileMsg.textContent = err.message || 'Could not save profile.';
-    }
-  });
-
-  prefsForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    prefsMsg.textContent = '';
-
-    const rate = parseFloat(document.getElementById('set_rate').value) || 0;
-    const defaultHours = parseFloat(document.getElementById('set_default_hours').value) || 0;
-
-    try {
-      await updatePreferences({ rate, defaultHours });
-      prefsMsg.textContent = 'Preferences saved.';
-    } catch (err) {
-      console.error(err);
-      prefsMsg.textContent = 'Could not save preferences.';
-    }
-  });
-
-  document.getElementById('btn_clear_data').addEventListener('click', () => {
-    if (!confirm('Clear all calculator data? This cannot be undone.')) return;
-    localStorage.removeItem('voltix_months');
-    prefsMsg.textContent = 'Calculator data cleared.';
-  });
-
 } catch (e) {
   console.error(e);
 }

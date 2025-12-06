@@ -75,6 +75,7 @@
 
 <!-- 4. Page-specific logic -->
 <script>
+  // If already logged in, send to dashboard
   const loggedIn = getCurrent && getCurrent();
   if (loggedIn) window.location.href = 'dashboard.html';
 
@@ -100,7 +101,9 @@
     try {
       const ok = await signUp({ firstName, lastName, email, password });
       if (ok) {
-        window.location.href = 'dashboard.html';
+        // Checklist: success message + redirect to login page
+        alert('Registration successful! Please check your email to verify your account, then log in.');
+        window.location.href = 'login.html';
       } else {
         regErr.textContent = 'Unable to create account. Try another email.';
         regErr.style.display = 'block';

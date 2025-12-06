@@ -2,13 +2,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;800&display=swap');
 
 :root {
-  --bg: #f3f6fb;
-  --card: #fff;
-  --accent1: #2f3fb2;
-  --accent2: #5163f0;
+  /* soft lilac → white background like the hero */
+  --bg: radial-gradient(circle at top left, #eef2ff, #f9fafb 55%, #ffffff);
+  --bg-app: radial-gradient(circle at top left, #eef2ff, #f9fafb 55%, #ffffff);
+
+  --card: #ffffff;
+
+  /* Voltix purple accents (buttons, links, highlight text) */
+  --accent1: #4f46e5;  /* deep indigo */
+  --accent2: #8b5cf6;  /* lighter purple */
+
   --muted: #6b7280;
   --success: #16a34a;
   --danger: #e11d48;
+
+  --text-main: #020617;
+  --text-soft: #4b5563;
+
+  --border-subtle: #e5e7eb;
+  --border-strong: #d1d5db;
+
+  --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.06);
 }
 
 * {
@@ -21,7 +35,7 @@
 html, body {
   height: 100%;
   background: var(--bg);
-  color: #051225;
+  color: var(--text-main);
 }
 
 a {
@@ -71,17 +85,15 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--accent2), var(--accent1));
-  box-shadow: 0 12px 30px rgba(79, 84, 191, 0.12);
+  /* warm yellow → orange like Voltix icon */
+  background: radial-gradient(circle, #facc15, #f97316);
+  box-shadow: 0 16px 36px rgba(234, 179, 8, 0.35);
 }
 
 .tag {
   color: var(--accent2);
   font-weight: 700;
 }
-
-/* original landing btn-primary is overridden later for app pages,
-   but fine for now */
 
 /* ---------- App layout for internal pages (dashboard, calculator, settings) ---------- */
 
@@ -94,17 +106,18 @@ a {
   max-width: none;
   margin: 0;
   padding: 0;
-  background: radial-gradient(circle at top left, #020617, #020617 55%, #020617);
-  color: #e5e7eb;
+  background: var(--bg-app);
+  color: var(--text-main);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Sidebar (dark app) */
+/* Sidebar (light app) */
 
 .sidebar {
   padding: 1.2rem 1rem;
-  border-right: 1px solid rgba(148, 163, 184, 0.25);
-  background: radial-gradient(circle at top left, #111827, #020617 70%);
+  border-right: 1px solid var(--border-subtle);
+  background: #ffffff;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
 }
 
 .profile {
@@ -118,11 +131,12 @@ a {
   width: 2.3rem;
   height: 2.3rem;
   border-radius: 0.9rem;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: radial-gradient(circle, #facc15, #f97316);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  color: #111827;
 }
 
 .small {
@@ -137,25 +151,25 @@ a {
   padding: 0.45rem 0.6rem;
   border-radius: 0.55rem;
   text-decoration: none;
-  color: #9ca3af;
+  color: #6b7280;
   font-size: 0.86rem;
   margin-bottom: 0.2rem;
 }
 
 .nav .side-link:hover {
-  background: rgba(31, 41, 55, 0.85);
-  color: #e5e7eb;
+  background: rgba(249, 250, 251, 1);
+  color: #111827;
 }
 
 .nav .side-link.active {
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
   color: #f9fafb;
 }
 
 /* keep hover simple, no special case for calculator link */
 .nav a:hover {
-  background: rgba(31, 41, 55, 0.85);
-  color: #e5e7eb;
+  background: rgba(249, 250, 251, 1);
+  color: #111827;
 }
 
 /* Main area */
@@ -185,11 +199,11 @@ body.calculator-page .panels {
 }
 
 .panel {
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--card);
   border-radius: 1rem;
   padding: 1rem 1.1rem 1.1rem;
-  border: 1px solid rgba(75, 85, 99, 0.7);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
 }
 
 /* Calculator form */
@@ -197,7 +211,7 @@ body.calculator-page .panels {
 .calc-card label {
   display: block;
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: #6b7280;
   margin-top: 0.4rem;
 }
 
@@ -207,13 +221,13 @@ body.calculator-page .panels {
   margin-top: 0.18rem;
   padding: 0.45rem 0.55rem;
   border-radius: 0.55rem;
-  border: 1px solid #4b5563;
-  background: #020617;
-  color: #e5e7eb;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
   font-size: 0.88rem;
 }
 
-/* Buttons (app) */
+/* Buttons (app & landing) */
 
 .btn-primary {
   display: inline-flex;
@@ -222,23 +236,23 @@ body.calculator-page .panels {
   padding: 0.45rem 1.1rem;
   border-radius: 999px;
   border: none;
-  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
   color: #f9fafb;
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(79, 70, 229, 0.5);
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.45);
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(79, 70, 229, 0.7);
+  box-shadow: 0 16px 36px rgba(79, 70, 229, 0.6);
 }
 
 .btn-primary.btn-secondary {
   background: transparent;
-  color: var(--accent1, #f97316);
+  color: var(--accent1);
   border: 1px solid #e5e7eb;
   box-shadow: none;
 }
@@ -259,12 +273,12 @@ body.calculator-page .panels {
 }
 
 .table thead {
-  color: #9ca3af;
-  border-bottom: 1px solid #4b5563;
+  color: #6b7280;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .table tbody tr:nth-child(odd) {
-  background: rgba(15, 23, 42, 0.8);
+  background: #f9fafb;
 }
 
 /* keep tables inside panels and handle overflow nicely */
@@ -312,13 +326,14 @@ body.calculator-page .panels {
 
 #total_records {
   font-size: 0.84rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 /* Dashboard-specific styles */
 
 .page-sub {
   margin-top: 0.1rem;
+  color: #6b7280;
 }
 
 .metrics {
@@ -329,11 +344,11 @@ body.calculator-page .panels {
 }
 
 .metric {
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--card);
   border-radius: 0.9rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid rgba(75, 85, 99, 0.7);
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.05);
 }
 
 .metric-value {
@@ -348,7 +363,7 @@ body.calculator-page .panels {
   justify-content: space-between;
   align-items: center;
   padding: 0.4rem 0;
-  border-bottom: 1px dashed rgba(55, 65, 81, 0.8);
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.7);
   font-size: 0.9rem;
 }
 
@@ -364,21 +379,21 @@ body.calculator-page .panels {
   align-items: center;
   padding: 0.4rem 0.7rem;
   border-radius: 0.6rem;
-  border: 1px solid rgba(75, 85, 99, 0.8);
-  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--border-subtle);
+  background: var(--card);
   font-size: 0.86rem;
   margin-bottom: 0.35rem;
 }
 
 .month-name {
-  color: #e5e7eb;
+  color: var(--text-main);
 }
 
 .month-count {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .month-badge {
@@ -391,41 +406,13 @@ body.calculator-page .panels {
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
-  color: #7dd3fc;
+  color: #0ea5e9;
 }
 
 .month-label {
   font-size: 0.78rem;
 }
 
-/* Auth and settings styles (unchanged) ... */
-/* (keep the rest of your auth/register/settings CSS here) */
-
-/* Responsive for app pages */
-
-@media (max-width: 900px) {
-  .container.app {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    border-right: none;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .main {
-    padding: 1rem 1.1rem 1.8rem;
-  }
-}
-
-@media (max-width: 720px) {
-  .panels {
-    grid-template-columns: 1fr;
-  }
-}
 /* Settings page layout */
 
 .settings-panels {
@@ -449,7 +436,7 @@ body.calculator-page .panels {
 .settings-form label {
   display: block;
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: #6b7280;
   margin-top: 0.4rem;
 }
 
@@ -458,9 +445,9 @@ body.calculator-page .panels {
   margin-top: 0.2rem;
   padding: 0.45rem 0.55rem;
   border-radius: 0.55rem;
-  border: 1px solid #4b5563;
-  background: #020617;
-  color: #e5e7eb;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
   font-size: 0.88rem;
 }
 
@@ -473,12 +460,12 @@ body.calculator-page .panels {
 
 .settings-msg {
   font-size: 0.8rem;
-  color: #a5b4fc;
+  color: #4f46e5;
 }
 
 .settings-divider {
   border: none;
-  border-top: 1px solid rgba(75, 85, 99, 0.7);
+  border-top: 1px solid var(--border-subtle);
   margin: 0.9rem 0;
 }
 
@@ -498,13 +485,14 @@ body.calculator-page .panels {
     flex-direction: column;
   }
 }
+
 /* ---------- Auth (login/register) pages ---------- */
 
 .auth-body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top left, #111827, #020617 55%, #020617);
-  color: #e5e7eb;
+  background: var(--bg);
+  color: var(--text-main);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   display: flex;
   align-items: center;
@@ -518,11 +506,11 @@ body.calculator-page .panels {
 }
 
 .auth-card {
-  background: rgba(15, 23, 42, 0.96);
+  background: var(--card);
   border-radius: 1.3rem;
   padding: 1.4rem 1.4rem 1.6rem;
-  border: 1px solid rgba(75, 85, 99, 0.8);
-  box-shadow: 0 20px 46px rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 20px 46px rgba(15, 23, 42, 0.06);
 }
 
 .auth-logo {
@@ -556,7 +544,7 @@ body.calculator-page .panels {
 
 .auth-subtitle {
   margin: 0 0 0.9rem;
-  color: #9ca3af;
+  color: #6b7280;
 }
 
 .auth-form {
@@ -568,7 +556,7 @@ body.calculator-page .panels {
 
 .auth-form label {
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: #6b7280;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -576,9 +564,9 @@ body.calculator-page .panels {
 
 .auth-form input {
   border-radius: 0.55rem;
-  border: 1px solid #4b5563;
-  background: #020617;
-  color: #e5e7eb;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
   padding: 0.5rem 0.55rem;
   font-size: 0.9rem;
 }
@@ -605,7 +593,7 @@ body.calculator-page .panels {
 .auth-error {
   margin-top: 0.5rem;
   font-size: 0.8rem;
-  color: #fecaca;
+  color: #b91c1c;
 }
 
 .auth-footer {
@@ -614,10 +602,36 @@ body.calculator-page .panels {
 }
 
 .auth-footer a {
-  color: #93c5fd;
+  color: #4f46e5;
   text-decoration: none;
 }
 
 .auth-footer a:hover {
   text-decoration: underline;
+}
+
+/* Responsive for app pages */
+
+@media (max-width: 900px) {
+  .container.app {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .main {
+    padding: 1rem 1.1rem 1.8rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
 }

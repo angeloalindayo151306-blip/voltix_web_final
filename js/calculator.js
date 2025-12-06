@@ -11,7 +11,7 @@ function setMonths(months) {
   localStorage.setItem(MONTHS_KEY, JSON.stringify(months));
 }
 
-// Save a calculation row into Supabase (in the background)
+// Save a calculation row into Supabase
 async function saveCalculationToSupabase({ monthIndex, monthName, kwh, rate, cost, createdAt }) {
   try {
     console.log("saveCalculationToSupabase called with:", {
@@ -85,9 +85,9 @@ function initCalculator() {
     monthSelect.appendChild(opt);
   });
   const now = new Date();
-  monthSelect.value = now.getMonth() + 1 + "";
+  monthSelect.value = String(now.getMonth() + 1);
 
-  // defaults from settings
+  // defaults from settings (if you have them)
   const defaultRate = typeof getDefaultRate === "function" ? getDefaultRate() : 0;
   const defaultHours = typeof getDefaultHours === "function" ? getDefaultHours() : 0;
   if (defaultRate > 0 && !inpPrice.value) inpPrice.value = defaultRate;
@@ -97,7 +97,7 @@ function initCalculator() {
     const res = computeCurrent();
     if (!res) return;
     const { kwh, cost, rate, monthName } = res;
-    showPreview({ kwh, cost, rate, monthName });
+    showPreview({ kwh, cost, rate, monthName, saved: false });
   });
 
   // Make this async so we can await Supabase insert
@@ -112,7 +112,7 @@ function initCalculator() {
 
     const createdAt = new Date().toISOString();
 
-    // Save locally (existing behavior)
+    // Save locally
     monthsMap[key].push({
       kwh,
       rate,
@@ -128,8 +128,8 @@ function initCalculator() {
       window.refreshCalculatorTotals();
     }
 
-    // Save to Supabase in the background
-    saveCalculationToSupabase({
+    // Save to Supabase
+    await saveCalculationToSupabase({
       monthIndex,
       monthName,
       kwh,
@@ -138,7 +138,14 @@ function initCalculator() {
       createdAt,
     });
 
+    // Show result text
     showPreview({ kwh, cost, rate, monthName, saved: true });
+
+    // Clear form after calculation (per checklist)
+    inpW.value = "";
+    inpH.value = "";
+    // Keep the rate & month if you want; or clear price too:
+    // inpPrice.value = "";
   });
 
   function computeCurrent() {
@@ -172,6 +179,7 @@ function renderResults() {
     months[key].forEach(e => entries.push(e));
   });
 
+  // Most recent first
   entries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   body.innerHTML = "";
@@ -222,9 +230,10 @@ function showPreview({ kwh, cost, rate, monthName, saved }) {
   box.innerHTML = `
     <div><strong>${monthName}</strong></div>
     <div style="margin-top:4px">
+      <!-- Checklist text -->
+      Your electric bill is: <strong>₱ ${cost.toFixed(2)}</strong><br>
       Estimated usage: <strong>${kwh.toFixed(2)} kWh</strong><br>
-      Rate: <strong>₱${rate.toFixed(2)} / kWh</strong><br>
-      Total: <strong>₱${cost.toFixed(2)}</strong>
+      Rate: <strong>₱${rate.toFixed(2)} / kWh</strong>
     </div>
     ${saved
       ? '<div style="margin-top:4px;color:#4ade80;font-size:0.8rem;">Saved to your records.</div>'

@@ -5,7 +5,11 @@ const USERS_KEY = 'voltix_current_user';
 
 // Save / load current user in localStorage
 function saveCurrentUser(user) {
-  localStorage.setItem(USERS_KEY, JSON.stringify(user));
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(user));
+  } catch (e) {
+    console.error('Failed to save current user', e);
+  }
 }
 
 function getCurrent() {
@@ -14,13 +18,17 @@ function getCurrent() {
   try {
     return JSON.parse(raw);
   } catch (e) {
-    console.error("Failed to parse current user from localStorage", e);
+    console.error('Failed to parse current user from localStorage', e);
     return null;
   }
 }
 
 function clearCurrent() {
-  localStorage.removeItem(USERS_KEY);
+  try {
+    localStorage.removeItem(USERS_KEY);
+  } catch (e) {
+    console.error('Failed to clear current user', e);
+  }
 }
 
 // Sign up a new user with Supabase
@@ -37,20 +45,12 @@ async function signUp({ firstName, lastName, email, password }) {
   });
 
   if (error) {
-    console.error("Sign up error:", error);
-    return false; // register.html will show a generic error message
+    console.error('Sign up error:', error);
+    return false;
   }
 
-  const user = data.user;
-  if (user) {
-    saveCurrentUser({
-      id: user.id,
-      email: user.email,
-      firstName,
-      lastName,
-    });
-  }
-
+  // Do NOT store the user or treat them as logged in here.
+  // User will confirm email (if enabled) and then log in on the login page.
   return true;
 }
 
@@ -62,7 +62,7 @@ async function signIn(email, password) {
   });
 
   if (error) {
-    console.error("Sign in error:", error);
+    console.error('Sign in error:', error);
     return false; // login.html will show "Invalid email or password."
   }
 
@@ -72,8 +72,8 @@ async function signIn(email, password) {
     saveCurrentUser({
       id: user.id,
       email: user.email,
-      firstName: md.first_name || "",
-      lastName: md.last_name || "",
+      firstName: md.first_name || '',
+      lastName: md.last_name || '',
     });
   }
 
@@ -82,11 +82,15 @@ async function signIn(email, password) {
 
 // Log out the user
 async function signOut() {
-  await supabase.auth.signOut();
+  try {
+    await supabase.auth.signOut();
+  } catch (e) {
+    console.error('Error signing out from Supabase', e);
+  }
   clearCurrent();
 }
 
-// For protected pages (dashboard, etc.)
+// For protected pages (dashboard, calculator, etc.)
 function requireAuth() {
   const user = getCurrent();
   if (!user) {
